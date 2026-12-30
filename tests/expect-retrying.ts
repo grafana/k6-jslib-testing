@@ -268,6 +268,64 @@ const standardTestCases: TestCase[] = [
     },
   },
   {
+    name: "toBeInViewport (pass)",
+    selector: "#toBeInViewportText",
+    assertion: async ({ expect, locator }) => {
+      await expect(locator).toBeInViewport();
+    },
+  },
+  {
+    name: "toBeInViewport (fail)",
+    selector: "#toBeInViewportBelowFold",
+    expectedError: dedent`
+      Error: expect(received).toBeInViewport()
+        At: ...
+
+      Expected: in viewport
+      Received: outside viewport
+
+      Call log:
+        - expect.toBeInViewport with timeout 1000ms
+        - assertion toBeInViewport failed (xN)
+
+      Filename: expect-retrying.ts
+        Line: ...
+    `,
+    assertion: async ({ expect, locator }) => {
+      await expect(locator).toBeInViewport({ timeout: 1000 });
+    },
+  },
+  {
+    name: "toBeInViewport with ratio (pass)",
+    selector: "#toBeInViewportPartial",
+    assertion: async ({ expect, locator }) => {
+      // The top 50px of the 200px-tall element is in the viewport,
+      // so its visible ratio is 0.25.
+      await expect(locator).toBeInViewport({ ratio: 0.1 });
+    },
+  },
+  {
+    name: "toBeInViewport with ratio (fail)",
+    selector: "#toBeInViewportPartial",
+    expectedError: dedent`
+      Error: expect(received).toBeInViewport()
+        At: ...
+
+      Expected: in viewport (ratio 0.5)
+      Received: outside viewport
+
+      Call log:
+        - expect.toBeInViewport with timeout 1000ms
+        - assertion toBeInViewport failed (xN)
+
+      Filename: expect-retrying.ts
+        Line: ...
+    `,
+    assertion: async ({ expect, locator }) => {
+      await expect(locator).toBeInViewport({ ratio: 0.5, timeout: 1000 });
+    },
+  },
+  {
     name: "toBeVisible (fail)",
     selector: "#toBeHiddenText",
     expectedError: dedent`
@@ -1108,6 +1166,33 @@ const negationTestCases: TestCase[] = [
     selector: "#toBeHiddenText",
     assertion: async ({ expect, locator }) => {
       await expect(locator).not.toBeVisible();
+    },
+  },
+  {
+    name: "not.toBeInViewport (pass)",
+    selector: "#toBeInViewportBelowFold",
+    assertion: async ({ expect, locator }) => {
+      await expect(locator).not.toBeInViewport();
+    },
+  },
+  {
+    name: "not.toBeInViewport (fail)",
+    selector: "#toBeInViewportText",
+    expectedError: dedent`
+      Error: expect(received).not.toBeInViewport()
+        At: ...
+
+      Expected: outside viewport
+      Received: in viewport
+
+      Call log:
+        - expect.not.toBeInViewport with timeout 1000ms
+
+      Filename: expect-retrying.ts
+        Line: ...
+    `,
+    assertion: async ({ expect, locator }) => {
+      await expect(locator).not.toBeInViewport({ timeout: 1000 });
     },
   },
   {

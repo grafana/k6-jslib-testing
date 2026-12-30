@@ -131,6 +131,7 @@ interval is set to 100 milliseconds.
 | `toBeEmpty(opts?)`                   | Element is empty                                      |
 | `toBeEnabled(opts?)`                 | Element is enabled                                    |
 | `toBeHidden(opts?)`                  | Element is hidden                                     |
+| `toBeInViewport(opts?)`              | Element intersects the viewport (optional `ratio`)    |
 | `toBeVisible(opts?)`                 | Element is visible                                    |
 | `toContainText(text, opts?)`         | Element contains text.                                |
 | `toHaveAttribute(attribute, value?)` | Element has specific attribute and, optionally, value |
