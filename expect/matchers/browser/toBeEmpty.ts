@@ -29,6 +29,30 @@ function emptyMessage(expected: string, received: string): AnyError {
 }
 
 async function isEmpty(locator: Locator): Promise<boolean> {
+  // Locator.evaluate was introduced in k6 v1.4. Older supported versions
+  // still need the inputValue/textContent fallback.
+  const evaluable = locator as Locator & {
+    evaluate?: (fn: (element: Element) => boolean) => Promise<boolean>;
+  };
+  if (typeof evaluable.evaluate === "function") {
+    return await evaluable.evaluate((element) => {
+      // Match inputValue's form-control detection, not a case-sensitive
+      // comparison against lowercase HTML tag names.
+      if (
+        element.nodeName === "INPUT" ||
+        element.nodeName === "TEXTAREA" ||
+        element.nodeName === "SELECT"
+      ) {
+        return (element as
+          | HTMLInputElement
+          | HTMLTextAreaElement
+          | HTMLSelectElement)
+          .value.length === 0;
+      }
+      return (element.textContent ?? "").trim().length === 0;
+    });
+  }
+
   try {
     return await locator.inputValue().then((text) => text.length === 0);
   } catch (error) {
